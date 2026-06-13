@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Саня едет на ивот?</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #0f0c1b;
+            background: linear-gradient(to bottom, #24243e, #300030, #0f0c1b);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .casino-container {
+            background: rgba(20, 20, 35, 0.85);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(255, 0, 128, 0.3), inset 0 0 15px rgba(0, 255, 255, 0.2);
+            border: 2px solid #ff007f;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #fff;
+            text-shadow: 0 0 10px #ff007f, 0 0 20px #ff007f;
+        }
+
+        .slots {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 35px;
+            gap: 15px;
+        }
+
+        .slot {
+            flex: 1;
+            height: 120px;
+            background: #05050a;
+            border: 3px solid #00ffff;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.2rem;
+            font-weight: bold;
+            text-shadow: 0 0 8px rgba(0, 255, 255, 0.8);
+            transition: all 0.1s ease;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.9);
+            user-select: none;
+        }
+
+        .slot.spin-anim {
+            animation: blurText 0.1s infinite alternate;
+        }
+
+        @keyframes blurText {
+            0% { filter: blur(0px); transform: translateY(-5px); }
+            100% { filter: blur(4px); transform: translateY(5px); }
+        }
+
+        .spin-btn {
+            background: linear-gradient(45deg, #ff007f, #7f00ff);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 15px #ff007f;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            outline: none;
+        }
+
+        .spin-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px #ff007f, 0 0 10px #00ffff;
+        }
+
+        .spin-btn:active {
+            transform: scale(0.98);
+        }
+
+        .spin-btn:disabled {
+            background: #444;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-display {
+            margin-top: 30px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            min-height: 40px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .yes-result {
+            color: #00ff66;
+            text-shadow: 0 0 15px #00ff66;
+        }
+
+        .no-result {
+            color: #ff3333;
+            text-shadow: 0 0 15px #ff3333;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="casino-container">
+        <h1>Саня едет на ивот?</h1>
+        
+        <div class="slots">
+            <div class="slot" id="slot1">?</div>
+            <div class="slot" id="slot2">?</div>
+            <div class="slot" id="slot3">?</div>
+        </div>
+
+        <button class="spin-btn" id="spinBtn" onclick="spin()">Крутить</button>
+
+        <div class="result-display" id="result"></div>
+    </div>
+
+    <script>
+        const slots = [
+            document.getElementById('slot1'),
+            document.getElementById('slot2'),
+            document.getElementById('slot3')
+        ];
+        const btn = document.getElementById('spinBtn');
+        const resultDisplay = document.getElementById('result');
+        
+        const options = ['ДА', 'НЕТ'];
+
+        function spin() {
+            // Отключаем кнопку на время анимации
+            btn.disabled = true;
+            resultDisplay.textContent = '';
+            
+            // Запуск эффекта кручения (визуальный blur)
+            slots.forEach(slot => slot.classList.add('spin-anim'));
+
+            let counter = 0;
+            // Быстрая смена вариантов во время «кручения»
+            const interval = setInterval(() => {
+                slots.forEach(slot => {
+                    slot.textContent = options[Math.floor(Math.random() * options.length)];
+                });
+                counter++;
+                
+                // Эффект длится примерно 1.5 секунды (15 тиков по 100мс)
+                if (counter > 15) {
+                    clearInterval(interval);
+                    finalizeResult();
+                }
+            }, 100);
+        }
+
+        function finalizeResult() {
+            let yesCount = 0;
+            let noCount = 0;
+            
+            // Финальный просчет результатов для каждого слота
+            slots.forEach(slot => {
+                slot.classList.remove('spin-anim');
+                const finalChoice = options[Math.floor(Math.random() * options.length)];
+                slot.textContent = finalChoice;
+                
+                // Меняем цвет текста слота для красоты
+                if (finalChoice === 'ДА') {
+                    slot.style.color = '#00ff66';
+                    slot.style.borderColor = '#00ff66';
+                    slot.style.textShadow = '0 0 8px rgba(0, 255, 102, 0.8)';
+                    yesCount++;
+                } else {
+                    slot.style.color = '#ff3333';
+                    slot.style.borderColor = '#ff3333';
+                    slot.style.textShadow = '0 0 8px rgba(255, 51, 51, 0.8)';
+                    noCount++;
+                }
+            });
+
+            // Вывод вердикта казино
+            if (yesCount > noCount) {
+                resultDisplay.textContent = `🎰 Саня едет! (${yesCount} ДА)`;
+                resultDisplay.className = 'result-display yes-result';
+            } else {
+                resultDisplay.textContent = `🛑 Саня НЕ едет! (${noCount} НЕТ)`;
+                resultDisplay.className = 'result-display no-result';
+            }
+
+            // Включаем кнопку обратно
+            btn.disabled = false;
+        }
+    </script>
+</body>
+</html>
